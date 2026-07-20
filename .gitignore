@@ -1,0 +1,57 @@
+# ---- HarmonyOS / DevEco Studio project .gitignore ----
+
+# Build outputs
+**/build
+/build
+.cxx/
+*.o
+/oh_modules
+**/oh_modules
+/node_modules
+**/node_modules
+
+# Hvigor build system caches
+/.hvigor
+**/.hvigor
+/hvigor-wrapper
+.hvigorfile.ts.cache
+
+# DevEco Studio / IDE
+/.idea
+**/*.iml
+/.deveco
+/local.properties
+/.clangd
+/.clang-format
+/.clang-tidy
+/.appanalyzer
+**/.test
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# ---- Signing artifacts / secrets ----
+# NOTE: keep signing keystores and certificates out of version control.
+*.p12
+*.p7b
+*.cer
+*.jks
+*.keystore
+
+# build-profile.json5 contains real signingConfigs (store/key passwords,
+# absolute keystore paths) filled in by DevEco Studio. It was previously
+# tracked and its secrets are exposed in this repo's git history — treat
+# that keystore as compromised. Kept local-only from here on; see
+# build-profile.json5.example for the expected shape with placeholders.
+/build-profile.json5
+
+# ---- AI agent tooling / spec-kit scaffolding ----
+# Local agent config and generated feature specs, not project source.
+/.agents
+/.claude
+/.specify
+/specs

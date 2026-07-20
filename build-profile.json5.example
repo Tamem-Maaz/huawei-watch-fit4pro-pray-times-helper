@@ -1,0 +1,56 @@
+{
+  "app": {
+    "signingConfigs": [
+      {
+        "name": "default",
+        "type": "HarmonyOS",
+        "material": {
+          "storeFile": "/absolute/path/to/your/praytimeshelper.p12",
+          "storePassword": "REPLACE_WITH_YOUR_STORE_PASSWORD",
+          "keyAlias": "praytimeshelper",
+          "keyPassword": "REPLACE_WITH_YOUR_KEY_PASSWORD",
+          "signAlg": "SHA256withECDSA",
+          "profile": "/absolute/path/to/your/praytimeshelperDebug.p7b",
+          "certpath": "/absolute/path/to/your/praytimeshelper.cer"
+        }
+      }
+    ],
+    "products": [
+      {
+        "name": "default",
+        "signingConfig": "default",
+        "targetSdkVersion": "6.1.0(23)",
+        "compatibleSdkVersion": "5.1.1(19)",
+        "runtimeOS": "HarmonyOS",
+        "buildOption": {
+          "strictMode": {
+            "caseSensitiveCheck": true,
+            "useNormalizedOHMUrl": false
+          }
+        }
+      }
+    ],
+    "buildModeSet": [
+      {
+        "name": "debug",
+      },
+      {
+        "name": "release"
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "entry",
+      "srcPath": "./entry",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    }
+  ]
+}

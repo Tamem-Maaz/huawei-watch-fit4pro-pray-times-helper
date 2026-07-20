@@ -1,0 +1,133 @@
+<div class="container">
+    <div if="{{ pageState === 'loading' }}" class="message-container">
+        <text class="message-text">{{ $t('strings.loading') }}</text>
+    </div>
+
+    <!-- Plain pre-built string: concatenated keys inside $t render as EMPTY
+         on-device (notes #6), so the error message is built in JS. -->
+    <div if="{{ pageState === 'error' }}" class="message-container">
+        <text class="message-text">{{ errorText }}</text>
+        <div class="retry-btn" onclick="loadData">
+            <text class="retry-text">Retry</text>
+        </div>
+    </div>
+
+    <!-- Carousel: one big prayer circle at a time, filling most of the
+         screen. Tapping it opens that prayer's detail via navigateTo() (a
+         router.replace page recreation, never a bound-array reassignment -
+         notes #1c). Swipe left/right pages to the next/previous prayer;
+         swiping right on Fajr (nothing before it) closes the app instead
+         (onMainSwipe in index.js). No <list> needed here - only one focus
+         tile is ever on screen, so there's no `for` iteration to drive.
+
+         Teal ring = every item of the focused prayer checked; gold ring
+         (and larger size) = the focused prayer is also the next upcoming
+         one. All text is pre-resolved in JS ({{ focusLabel }}), no $t and no
+         conditional bindings (notes #6), every element has an explicit
+         width (no flex-weight, notes #1d). -->
+    <div if="{{ pageState === 'ready' }}" class="checklist-page" onswipe="onMainSwipe">
+        <div class="page-header">
+            <text class="page-title">{{ titleText }}</text>
+            <!-- '' when times come from a live GPS fix; otherwise names the
+                 source ("last saved location" / "default location") so a
+                 wrong-city time table is never silent. Plain always-present
+                 binding, no `if` (notes #6). -->
+            <text class="page-sub">{{ locationText }}</text>
+        </div>
+        <div class="carousel-stage" onclick="selectPrayer(focusSlotKey)">
+            <!-- Three fully statically-classed, mutually-exclusive tile
+                 variants toggled via `show` - a bound class on one shared
+                 tile never repaints on this engine, so the whole tile is
+                 duplicated per state instead (same pattern used throughout
+                 this page). -->
+            <div show="{{ focusIsNext }}" class="big-tile big-tile-next">
+                <text class="big-tile-eyebrow">NEXT</text>
+                <text class="big-tile-name big-tile-name-next">{{ focusLabel }}</text>
+                <text class="big-tile-sub big-tile-sub-next">{{ focusRemainText }}</text>
+            </div>
+            <div show="{{ focusShowDoneTile }}" class="big-tile big-tile-done">
+                <text class="big-tile-name">{{ focusLabel }}</text>
+                <text class="big-tile-time">{{ focusTimeDisplay }}</text>
+                <text class="big-tile-sub big-tile-sub-done">done</text>
+            </div>
+            <div show="{{ focusShowIdleTile }}" class="big-tile">
+                <text class="big-tile-name">{{ focusLabel }}</text>
+                <text class="big-tile-time">{{ focusTimeDisplay }}</text>
+                <!-- Plain always-present field, NO if binding (notes #6):
+                     remainText is '' for a passed-but-unchecked prayer,
+                     which renders as nothing. -->
+                <text class="big-tile-sub">{{ focusRemainText }}</text>
+            </div>
+        </div>
+        <!-- Fixed 5-dot page indicator (Fajr..Isha) - five static elements,
+             not a `for` loop (`for` is only proven reliable on list-item,
+             notes #1c/#6), each toggled by its own always-explicit
+             dotNActive bool from buildFocusView. -->
+        <div class="dots-row">
+            <div show="{{ dot0Active }}" class="dot dot-active"></div>
+            <div show="{{ !dot0Active }}" class="dot"></div>
+            <div show="{{ dot1Active }}" class="dot dot-active"></div>
+            <div show="{{ !dot1Active }}" class="dot"></div>
+            <div show="{{ dot2Active }}" class="dot dot-active"></div>
+            <div show="{{ !dot2Active }}" class="dot"></div>
+            <div show="{{ dot3Active }}" class="dot dot-active"></div>
+            <div show="{{ !dot3Active }}" class="dot"></div>
+            <div show="{{ dot4Active }}" class="dot dot-active"></div>
+            <div show="{{ !dot4Active }}" class="dot"></div>
+        </div>
+        <div class="report-link" onclick="openReport">
+            <text class="report-link-text">{{ reportEntryText }}</text>
+        </div>
+    </div>
+
+    <!-- Prayer detail: at most 3 rows (sunnah-before, fard, sunnah-after).
+         Uses <list>/<list-item>, not a plain <div> - `for` iteration only
+         actually works on list-item on this engine. Toggles mutate
+         item.checked IN PLACE (never reassign the bound array - that
+         degrades/freezes the native list); with <=3 rows every row is in
+         the list's initial render batch, where in-place mutation is proven
+         to repaint (see docs/LITEWEARABLE_NOTES.md #1c).
+         Swiping left-to-right anywhere on this screen goes back. -->
+    <div if="{{ pageState === 'detail' }}" class="checklist-page" onswipe="onDetailSwipe">
+        <div class="detail-header">
+            <text class="detail-title">{{ detailLabel }}</text>
+            <text class="detail-time">{{ detailTimeText }}</text>
+        </div>
+        <!-- Every toggle now goes through navigateTo() (index.js), which
+             router.replace()s to this same page - a real page teardown and
+             recreate, not just a list remount. detailListVisible is left
+             wired up (always true) as the guard that made the old
+             list-only remount workaround possible, in case the router
+             approach needs to fall back to it. -->
+        <list if="{{ detailListVisible }}" class="detail-list">
+            <list-item for="{{ item in detailItems }}" class="row-item" onclick="handleToggleItem(item.id)">
+                <div class="row-card">
+                    <div class="left-group">
+                        <div class="checkbox-container">
+                            <!-- class can't be data-bound: two statically-classed
+                                 variants. `show` (visibility flip), NOT if/else:
+                                 if/else destroys+recreates native views on every
+                                 toggle, and this engine silently stops allocating
+                                 after ~4 - which capped the app at 4 working
+                                 toggles per run. Checked = filled green circle
+                                 with a white inner dot. -->
+                            <div show="{{ item.checked }}" class="checkbox checkbox-checked">
+                                <div class="checkbox-inner"></div>
+                            </div>
+                            <div show="{{ !item.checked }}" class="checkbox"></div>
+                        </div>
+                        <div class="text-container">
+                            <text class="row-label">{{ item.label }}</text>
+                            <!-- No if binding (see the main-list note): '' for
+                                 sunnah items just renders as nothing. -->
+                            <text class="row-sub">{{ item.timeText }}</text>
+                        </div>
+                    </div>
+                    <div class="rakaat-badge">
+                        <text class="rakaat-text">{{ item.rakaatText }}</text>
+                    </div>
+                </div>
+            </list-item>
+        </list>
+    </div>
+</div>

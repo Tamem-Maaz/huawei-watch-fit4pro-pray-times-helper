@@ -1,0 +1,55 @@
+<div class="container" onswipe="onSwipe">
+    <div if="{{ pageState === 'loading' }}" class="message-container">
+        <text class="message-text">Loading...</text>
+    </div>
+
+    <div if="{{ pageState === 'error' }}" class="message-container">
+        <text class="message-text">{{ errorText }}</text>
+    </div>
+
+    <div if="{{ pageState === 'ready' }}" class="container">
+        <div class="page-header">
+            <text class="page-title">{{ titleText }}</text>
+        </div>
+        <list class="report-list">
+            <!-- One line per prayer slot: an optional sunnah-before chip, the
+                 fard chip (always present), an optional sunnah-after chip -
+                 each independently colored green/red by its own checked
+                 state. Every show condition below is a single precomputed
+                 boolean field (report.js), never an inline &&/=== expression
+                 - keeps this consistent with the row-level `show` bindings
+                 already proven to work elsewhere in this app (notes #6/#1c). -->
+            <list-item for="{{ slot in slots }}" class="row-item">
+                <div class="row-card">
+                    <div class="chip-col chip-col-side">
+                        <div show="{{ slot.beforeDone }}" class="chip chip-done">
+                            <text class="chip-text">{{ slot.beforeLabel }}</text>
+                        </div>
+                        <div show="{{ slot.beforeMissed }}" class="chip chip-missed">
+                            <text class="chip-text">{{ slot.beforeLabel }}</text>
+                        </div>
+                        <div show="{{ slot.beforeNone }}" class="chip chip-empty"></div>
+                    </div>
+                    <div class="chip-col chip-col-main">
+                        <div show="{{ slot.fardDone }}" class="chip chip-done chip-wide">
+                            <text class="chip-text">{{ slot.fardLabel }}</text>
+                        </div>
+                        <div show="{{ slot.fardMissed }}" class="chip chip-missed chip-wide">
+                            <text class="chip-text">{{ slot.fardLabel }}</text>
+                        </div>
+                    </div>
+                    <div class="chip-col chip-col-side">
+                        <div show="{{ slot.afterDone }}" class="chip chip-done">
+                            <text class="chip-text">{{ slot.afterLabel }}</text>
+                        </div>
+                        <div show="{{ slot.afterMissed }}" class="chip chip-missed">
+                            <text class="chip-text">{{ slot.afterLabel }}</text>
+                        </div>
+                        <div show="{{ slot.afterNone }}" class="chip chip-empty"></div>
+                    </div>
+                </div>
+            </list-item>
+            <list-item class="footer-item"></list-item>
+        </list>
+    </div>
+</div>

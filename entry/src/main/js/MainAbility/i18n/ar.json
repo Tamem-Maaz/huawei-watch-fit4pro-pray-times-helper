@@ -1,0 +1,23 @@
+{
+  "strings": {
+    "hello": "مرحبا",
+    "world": "العالم",
+    "prayerFajr": "الفجر",
+    "prayerDhuhr": "الظهر",
+    "prayerAsr": "العصر",
+    "prayerMaghrib": "المغرب",
+    "prayerIsha": "العشاء",
+    "sunnahBefore": "سنة قبلية",
+    "sunnahAfter": "سنة بعدية",
+    "rakaatWord": "ركعات",
+    "todaysPrayers": "صلوات اليوم",
+    "back": "رجوع",
+    "loading": "جاري التحميل...",
+    "locationNeeded": "الموقع مطلوب لحساب الأوقات. يرجى تعيين موقع.",
+    "timesUnavailable": "تعذر حساب أوقات الصلاة.",
+    "reportTitle": "التقرير اليومي",
+    "shortSunnahBefore": "ق",
+    "shortSunnahAfter": "ب",
+    "viewReport": "عرض تقرير اليوم"
+  }
+}

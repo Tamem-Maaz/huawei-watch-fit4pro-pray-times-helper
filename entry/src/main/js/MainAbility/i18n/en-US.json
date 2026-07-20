@@ -1,0 +1,23 @@
+{
+  "strings": {
+    "hello": "Hello",
+    "world": "World",
+    "prayerFajr": "Fajr",
+    "prayerDhuhr": "Dhuhr",
+    "prayerAsr": "Asr",
+    "prayerMaghrib": "Maghrib",
+    "prayerIsha": "Isha",
+    "sunnahBefore": "Sunnah Before",
+    "sunnahAfter": "Sunnah After",
+    "rakaatWord": "rakaat",
+    "todaysPrayers": "Today's Prayers",
+    "back": "Back",
+    "loading": "Loading...",
+    "locationNeeded": "Location required to compute times. Please set a location.",
+    "timesUnavailable": "Unable to compute prayer times.",
+    "reportTitle": "Daily Report",
+    "shortSunnahBefore": "B",
+    "shortSunnahAfter": "A",
+    "viewReport": "View today's report"
+  }
+}
